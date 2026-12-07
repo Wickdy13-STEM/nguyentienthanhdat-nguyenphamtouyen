@@ -38,7 +38,7 @@ function generate_(sh,first,last){
     if(!name){out.push(['',t,max]);continue;}
     if(!t){do{t=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').toLowerCase();}while(seen.has(t));seen.add(t);}
     max=max===''?3:Number(max);
-    if(!Number.isInteger(max)||max<1||max>20)throw new Error('Số người tối đa 1–20 tại dòng '+(i+2));
+    if(!Number.isInteger(max)||max<3||max>20)throw new Error('Số người tối đa 1–20 tại dòng '+(i+2));
     out.push([SITE+'?id='+t,t,max]);
   }
   sh.getRange(start,3,out.length,3).setValues(out);
