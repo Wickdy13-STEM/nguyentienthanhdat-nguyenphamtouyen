@@ -1,76 +1,32 @@
-# THÀNH ĐẠT & TỐ UYÊN — Wedding Website V4 / GitHub Pages
+# Thiệp cưới Thành Đạt & Tố Uyên — V6
 
-Project HTML/CSS/JavaScript thuần, không cần npm, Node hay framework. Giao diện lấy từ bản V4 đã gửi; tách tài nguyên khỏi HTML. Backend Apps Script riêng, không công khai bảng khách mời.
+## Cập nhật vào project hiện có (khuyến nghị)
+Dùng ZIP bản cập nhật, giải nén rồi chép đè `docs/index.html`, `docs/js/app.js`, `docs/js/config.js`, `docs/css/style.css`, `google-apps-script/Code.gs` và `README.md` vào thư mục repo hiện tại. Giữ `.git` và toàn bộ `docs/assets` đang có trên máy. Nếu dùng ZIP project đầy đủ, chép đè vào repo hiện có, không xóa các font gốc. Các file font không được đóng gói lại; lấy từ project gốc của bạn (đúng đường dẫn đã có).
 
-## 1. Mở bằng Visual Studio Code
+## Bắt buộc cập nhật backend trước khi kiểm thử
+1. Mở Google Sheets: https://docs.google.com/spreadsheets/d/1bIw1HOtPKgEgU4rQbUeo0l6w5x134R9LTnNE5FTln9o/edit
+2. Tiện ích mở rộng > Apps Script. Thay toàn bộ nội dung Code.gs bằng file `google-apps-script/Code.gs` trong bản V6. Lưu.
+3. Chọn `setupWedding` > Run. Cấp quyền nếu được hỏi. Hàm giữ token cũ, tạo link thiếu, kiểm tra tiêu đề, không xóa dữ liệu phản hồi.
+4. Deploy > Manage deployments > chọn deployment Web app hiện có > Edit > Version: New version > Execute as: Me > Who has access: Anyone > Deploy. Nếu tạo deployment mới, copy URL `/exec` mới vào `docs/js/config.js`. URL đã có trong ZIP gốc được giữ nguyên; cần kiểm tra đó là đúng deployment vừa cập nhật.
+5. Mở URL `/exec?action=health` trên cửa sổ ẩn danh. Kết quả cần là `{"ok":true,"version":"wedding-v6"}`. Nếu thấy trang đăng nhập, quyền chưa đúng. Nếu không có version, chưa triển khai code mới.
+6. Lưu các file trong VS Code, mở Terminal tại repo có `.git`. Chạy `git status`, kiểm tra thay đổi, rồi:
+   ```sh
+   git add docs/index.html docs/js/app.js docs/js/config.js docs/css/style.css google-apps-script/Code.gs README.md
+   git commit -m "Fix personalized wedding invitation and live RSVP V6"
+   git push origin main
+   ```
+   GitHub Pages: main /docs. Chờ trạng thái deployment thành công trong Actions, tải lại trang.
 
-1. Giải nén ZIP. Trong VS Code chọn File > Open Folder > `website`.
-2. Chép 4 font gốc bạn đã có vào `website/assets/fonts/` (đúng tên, không đổi đuôi):
-   - `NVNValky-Bold.ttf`
-   - `SVN-Gilroy Regular.otf`
-   - `SVN-Gilroy Medium.otf`
-   - `SVN-Gilroy Bold.otf`
-   Ba font Gilroy nằm trong file `font phụ.zip` của bạn. Gói source không kèm các tệp font. Nếu thiếu, CSS dùng font dự phòng. Chỉ công khai font nếu có quyền sử dụng web.
-3. Cài extension Live Server trong VS Code. Chuột phải `index.html` > Open with Live Server. Hoặc chạy `python3 -m http.server 5500` trong thư mục `website` và mở `http://localhost:5500/`.
-4. `js/config.js` mặc định API rỗng, nên trang chạy demo. RSVP demo chỉ lưu localStorage, không ghi Sheets. Link `?demo=1` cũng mở demo.
+## Kiểm tra thật
+- Nhập tên mới ở cột B của tab DANH SÁCH (gõ hoặc dán trực tiếp, kể cả nhiều dòng); cột C và D tự sinh link và token; E mặc định 1. Không cần chạy lại setup hoặc push GitHub mỗi lần thêm tên. Không tự chạy onEdit từ nút Run. Nếu dữ liệu được nhập bằng API/formula, chạy generateGuestLinks thủ công.
+- Mở đúng link cột C trong cửa sổ ẩn danh, tên phải hiện đúng. Nếu lỗi, nút RSVP cho thử lại hoặc báo lỗi cụ thể; không cho gửi khi token chưa được xác thực.
+- Gửi xác nhận, kiểm tra tab XÁC NHẬN THAM GIA. Gửi lần 2 từ cùng link, kiểm tra cập nhật dòng cũ. Kiểm tra link khách khác.
+- Link gốc không có ID chỉ xem thiệp chung, không gửi RSVP. `?demo=1` chỉ chạy demo, không ghi dữ liệu thật.
+- `onEdit` là simple trigger của script gắn với Sheet, không cần tạo thêm trigger. Nếu đã cài trigger onEdit thủ công, xóa trigger trùng để tránh chạy 2 lần.
+- Sheet luôn để riêng tư. Không đưa guest list hoặc token lên GitHub. Không tái sử dụng dòng/token của người cũ cho khách khác; người có link có thể xem và gửi thay chủ link. Các tên trùng nhau vẫn có token riêng. Cần quyền sử dụng nhạc/font khi xuất bản công khai.
 
-## 2. Đưa lên GitHub Pages
+## Nhạc và giao diện
+Giữ artboard, CSS căn giữa chữ Valky, QR, bản đồ, favicon, intro logo. Bỏ nút nhạc theo yêu cầu trước đó. Phát nhạc sau khi intro biến mất, fade âm lượng 3 giây khi trình duyệt hỗ trợ; nếu chặn autoplay, phát khi có tương tác hợp lệ. iOS có thể giới hạn volume JavaScript.
 
-- Tạo repository `thiep-cuoi` (Public nếu dùng GitHub Free). Upload **nội dung bên trong thư mục website**, không upload thư mục `google-apps-script`, danh sách khách hoặc cả ZIP.
-- `index.html` phải nằm ở thư mục gốc của repository, cùng `css`, `js`, `assets`, `.nojekyll`.
-- Settings > Pages > Build and deployment > Source: Deploy from a branch > Branch: main > /(root) > Save.
-- Mở URL do GitHub Pages cung cấp, ví dụ `https://TEN-GITHUB.github.io/thiep-cuoi/`.
-- Mọi đường dẫn tài nguyên là tương đối, hỗ trợ website project trên GitHub Pages.
-
-Nếu dùng Terminal trong VS Code (chỉ chạy khi đang ở thư mục `website` và repo GitHub mới chưa có commit):
-
-```bash
-git init
-git add .
-git commit -m "Wedding website V4"
-git branch -M main
-git remote add origin https://github.com/TEN-GITHUB/thiep-cuoi.git
-git push -u origin main
-```
-
-Thay TEN-GITHUB bằng username thật. Nếu repo đã có README/commit, clone repo trước rồi chép nội dung website vào, commit và push.
-
-## 3. Kết nối Google Sheets thật
-
-Đã cấu hình ID Sheet bạn cung cấp trong `google-apps-script/Code.gs`. Không cần công khai quyền xem/chỉnh sửa Sheet. Giữ file Sheet ở chế độ Restricted, chỉ người quản lý có quyền.
-
-1. Mở Sheet DANH SÁCH KHÁCH MỜI ONLINE > Extensions (Tiện ích mở rộng) > Apps Script.
-2. Dán toàn bộ nội dung `google-apps-script/Code.gs` vào Code.gs trong Apps Script. Lưu lại.
-3. Chọn hàm `setupWedding` ở danh sách hàm, Run, cấp quyền cho script. Hàm tạo tab GUESTS và đặt tiêu đề cho tab XÁC NHẬN THAM GIA nếu trống; không ghi đè tab có tiêu đề khác.
-4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone (nếu tài khoản cho phép). Deploy và sao chép URL kết thúc `/exec`.
-5. Mở `website/js/config.js`, dán URL này vào `apiUrl`, lưu và push lên GitHub. Không dùng URL `/dev` hay link Google Sheets ở đây.
-6. Trong Apps Script > Project Settings > Script properties, thêm property `PUBLIC_SITE_URL` có giá trị URL GitHub Pages thực tế (không kèm tham số).
-7. Khi có danh sách khách, điền cột B (TÊN KHÁCH MỜI) và C (SỐ NGƯỜI TỐI ĐA; 1–20) tại tab GUESTS, bắt đầu từ dòng 2. Chạy `generateGuestLinks` bằng tài khoản chủ sở hữu. Cột A và D tự sinh token ngẫu nhiên và link. Không chỉnh sửa token sau khi gửi.
-8. Test trước với một khách mẫu: mở link cột D trong tab ẩn danh, kiểm tra tên và số khách tối đa, gửi xác nhận rồi mở Sheet kiểm tra tab XÁC NHẬN THAM GIA. Gửi lại để kiểm tra cập nhật đúng dòng. Thử token sai và link không có token: không được gửi RSVP. Chỉ khi tất cả kiểm tra thành công mới gửi thư mời thật. Xóa riêng dòng khách test và phản hồi test nếu cần.
-
-API GET chỉ trả tên, số người tối đa và phản hồi của token hợp lệ. POST xác minh token, số người và độ dài lời chúc tại server, khóa ghi để tránh trùng, không tin tên từ trình duyệt. Google Sheets được cập nhật sau khi server ghi thành công. Frontend chỉ báo thành công khi nhận phản hồi JSON ok. Link riêng là bearer link (ai có link đều xem được tên và thay đổi RSVP); không xác thực danh tính bằng OTP. Không đăng link cá nhân công khai.
-
-## 4. Sửa nội dung
-
-- `index.html`: HTML, link Maps, nội dung popup.
-- `css/style.css`: màu sắc, kích thước, font, tọa độ nút trên artboard.
-- `js/app.js`: intro, nhạc, modal, tên khách, RSVP và QR.
-- `js/config.js`: URL API.
-- `assets/images/thiep-cuoi.webp`: nền thiệp từ artboard V4, các nội dung tĩnh đã nằm trong ảnh. Nếu thay tỷ lệ, cần điều chỉnh tọa độ % của các nút trong CSS.
-- `assets/images/logo.svg`: logo.
-- `assets/images/qr-chu-re.png` / `qr-co-dau.webp`: QR gốc.
-- `assets/audio/nhac-nen.mp3`: nhạc do bạn cung cấp.
-
-Intro ~1,5 giây khi ảnh đã tải, fade nhạc 0–55% trong 3 giây sau intro. Autoplay có âm thanh có thể bị trình duyệt chặn, đặc biệt Safari/iOS; khi đó nhạc bắt đầu lúc khách tương tác. Chỉ sử dụng nhạc, ảnh, font mà bạn có quyền công khai. Repo/website public đồng nghĩa QR và các tài nguyên công khai; nếu không muốn, dùng hosting có kiểm soát truy cập.
-
-## 5. Kiểm thử và giới hạn
-
-- Đã tách từ HTML V4 và kiểm tra cú pháp JavaScript frontend, backend bằng Node.
-- Chưa deploy Apps Script hoặc GitHub Pages. Chưa kiểm thử gọi API thực tế; ContentService chuyển hướng sang googleusercontent.com và cần kiểm tra CORS trên website thật. Nếu request lỗi CORS, không dùng `no-cors` để báo thành công giả; xem console/network và dùng backend proxy cùng origin hoặc host frontend bằng Apps Script nếu cần.
-- Trình duyệt kiểm thử trong môi trường tạo file chặn localhost. Cần kiểm tra giao diện và tương tác bằng Live Server, trên iOS/Android.
-- Chưa có danh sách khách mời thật; không tự tạo tên khách hoặc ghi dữ liệu vào Sheet.
-
-Tài liệu chính thức:
-- https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-- https://developers.google.com/apps-script/guides/web
-- https://developers.google.com/apps-script/guides/content
+## Kiểm thử
+Cú pháp JS/Apps Script đã kiểm tra với Node. Logic Apps Script được kiểm thử bằng mô hình Sheet giả lập: tạo link, onEdit, giữ token, xác thực, RSVP upsert, giới hạn số người. Chưa chạy trên Google Apps Script thật; môi trường kiểm thử trình duyệt chặn navigation. Cần kiểm tra end-to-end theo các bước trên.
