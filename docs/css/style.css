@@ -5,4 +5,25 @@
 @font-face{font-family:Gilroy;font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/SVN-Gilroy%20Regular.otf) format("opentype")}
 @font-face{font-family:Gilroy;font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/SVN-Gilroy%20Medium.otf) format("opentype")}
 @font-face{font-family:Gilroy;font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/SVN-Gilroy%20Bold.otf) format("opentype")}
-body{font-family:Gilroy,Arial,sans-serif}.guest{font-family:Valky,Georgia,serif;font-weight:700}.dialog h2{font-family:Valky,Georgia,serif;font-weight:700;font-size:27px;line-height:1.22;margin:8px 0 13px}.modal-logo{margin:4px auto 15px}.subtitle,.choice,.account,.copy,.gift-tabs button,.readonly{font-weight:500}.field,.submit{font-weight:700}.rsvp-button,.map-link span{font-family:Gilroy,Arial,sans-serif;font-weight:700}
+body{font-family:Gilroy,Arial,sans-serif}.guest{font-family:Valky,Georgia,serif;font-weight:700}.dialog h2{font-family:Valky,Georgia,serif;font-weight:700;font-size:27px;line-height:1.22;margin:8px 0 13px}.modal-logo{margin:4px auto 15px}.subtitle,.choice,.account,.copy,.gift-tabs button,.readonly{font-weight:500}.field,.submit{font-weight:700}
+.rsvp-button,
+.map-link span {
+    font-family: Valky, Georgia, serif;
+    font-weight: 700;
+}
+
+/* Căn giữa chữ trong nút xác nhận tham dự */
+.rsvp-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    line-height: 1;
+
+    padding: 0;
+    padding-top: 0.44em;
+
+    white-space: nowrap;
+}
+
