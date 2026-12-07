@@ -37,7 +37,7 @@ function generate_(sh,first,last){
     const row=rows[i],name=String(row[0]||'').trim();let t=String(row[2]||''),max=row[3];
     if(!name){out.push(['',t,max]);continue;}
     if(!t){do{t=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').toLowerCase();}while(seen.has(t));seen.add(t);}
-    max=max===''?3:Number(max);
+    max=max===''?1:Number(max);
     if(!Number.isInteger(max)||max<1||max>20)throw new Error('Số người tối đa 1–20 tại dòng '+(i+2));
     out.push([SITE+'?id='+t,t,max]);
   }
