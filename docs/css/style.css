@@ -27,30 +27,4 @@ body{font-family:Gilroy,Arial,sans-serif}.guest{font-family:Valky,Georgia,serif;
     white-space: nowrap;
 }
 
-/* Căn giữa tên khách mời */
-.guest {
-    position: absolute;
-    top: 43.23%;
-    left: 50%;
-    width: 84%;
-    height: 1.67%;
-
-    transform: translateX(-50%);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-    font-family: Valky, Georgia, serif;
-    font-size: 5.4cqw;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--blue);
-    padding: 0;
-}
-
-.guest.long {
-    font-size: 4.3cqw;
-}
 
