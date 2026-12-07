@@ -27,22 +27,145 @@ function displayGuest(){
 displayGuest();
 function reveal(){document.body.classList.remove('loading');$('#invite').inert=false;$('#invite').classList.add('ready');$('#intro').classList.add('hide');setTimeout(()=>{ $('#intro').remove(); startMusic(); },350)}
 
-const music=$('#weddingMusic'), musicBtn=$('#musicToggle'), musicTip=$('#musicTip');
-let musicReady=false, musicLoading=false, userPaused=false, requested=true, introFinished=false, fading=false;
-const TARGET_VOLUME=.55, FADE_MS=3000;let fadeFrame=0, audioCtx=null, gainNode=null;
-function setupGain(){if(audioCtx)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx=new C();gainNode=audioCtx.createGain();gainNode.gain.value=0;audioCtx.createMediaElementSource(music).connect(gainNode);gainNode.connect(audioCtx.destination);music.volume=1;}catch(e){audioCtx=null;gainNode=null;}}
-function resetFade(){fading=false;cancelAnimationFrame(fadeFrame);if(gainNode){gainNode.gain.cancelScheduledValues(audioCtx.currentTime);gainNode.gain.setValueAtTime(0,audioCtx.currentTime);}else music.volume=0;}
-function fadeMusic(){if(!introFinished||music.paused||userPaused||fading||(audioCtx&&audioCtx.state!=='running'))return;resetFade();fading=true;if(gainNode){gainNode.gain.linearRampToValueAtTime(TARGET_VOLUME,audioCtx.currentTime+FADE_MS/1000);return;}const start=performance.now();function frame(now){if(music.paused||userPaused)return;const t=Math.min(1,(now-start)/FADE_MS);music.volume=TARGET_VOLUME*t;if(t<1)fadeFrame=requestAnimationFrame(frame);}fadeFrame=requestAnimationFrame(frame);}
-function updateMusic(){const playing=!music.paused&&(!audioCtx||audioCtx.state==='running');musicBtn.setAttribute('aria-pressed',String(playing));musicBtn.setAttribute('aria-label',playing?'Tắt nhạc nền':'Bật nhạc nền');$('#musicSlash').style.display=playing?'none':'';musicTip.hidden=!introFinished||playing||userPaused;}
-function playMusic(){if(!musicReady||userPaused)return;setupGain();if(audioCtx&&audioCtx.state!=='running')audioCtx.resume().then(()=>{updateMusic();fadeMusic();}).catch(()=>{});if(!music.paused){updateMusic();fadeMusic();return;}const p=music.play();if(p)p.then(()=>{updateMusic();fadeMusic();}).catch(()=>updateMusic());}
-function loadMusic(){if(musicReady)return;music.src=MUSIC_SRC;musicReady=true;music.load();}
-function startMusic(){introFinished=true;if(!music.paused){try{music.currentTime=0}catch(e){}}musicBtn.hidden=false;if(!musicReady)loadMusic();playMusic();updateMusic();}
-musicBtn.addEventListener('click',()=>{if(!music.paused&&(!audioCtx||audioCtx.state==='running')){userPaused=true;music.pause();updateMusic();return;}userPaused=false;if(musicReady)playMusic();else loadMusic();});
-music.addEventListener('play',updateMusic);music.addEventListener('playing',()=>{updateMusic();fadeMusic();});music.addEventListener('pause',()=>{resetFade();updateMusic();});music.addEventListener('error',()=>{musicTip.textContent='Không phát được nhạc';musicTip.hidden=!introFinished;});
-// Unlock playback on any trusted interaction, including during the silent intro.
-function unlockMusic(e){if(e.target.closest('#musicToggle')||userPaused)return;if(!musicReady){loadMusic();return;}if(music.paused||(audioCtx&&audioCtx.state!=='running'))playMusic();}
-document.addEventListener('click',unlockMusic);document.addEventListener('touchend',unlockMusic,{passive:true});document.addEventListener('keydown',unlockMusic);
-music.volume=0;loadMusic();
+
+const music = $('#weddingMusic');
+const musicBtn = $('#musicToggle');
+const musicTip = $('#musicTip');
+
+const TARGET_VOLUME = 0.55;
+const FADE_MS = 3000;
+
+let introFinished = false;
+let userPaused = false;
+let fading = false;
+let fadeFrame = 0;
+
+// Cấu hình nhạc mặc định
+music.src = MUSIC_SRC;
+music.loop = true;
+music.preload = 'auto';
+music.muted = false;
+music.volume = 0;
+music.load();
+
+// Tăng âm lượng từ từ
+function fadeMusic() {
+    if (!introFinished || userPaused || fading || music.paused) return;
+
+    cancelAnimationFrame(fadeFrame);
+
+    music.volume = 0;
+    fading = true;
+
+    const startTime = performance.now();
+
+    function increaseVolume(now) {
+        if (music.paused || userPaused) return;
+
+        const progress = Math.min(
+            (now - startTime) / FADE_MS,
+            1
+        );
+
+        music.volume = TARGET_VOLUME * progress;
+
+        if (progress < 1) {
+            fadeFrame = requestAnimationFrame(increaseVolume);
+        }
+    }
+
+    fadeFrame = requestAnimationFrame(increaseVolume);
+}
+
+// Cập nhật trạng thái icon nhạc
+function updateMusic() {
+    const playing = !music.paused;
+
+    musicBtn.setAttribute(
+        'aria-pressed',
+        String(playing)
+    );
+
+    musicBtn.setAttribute(
+        'aria-label',
+        playing ? 'Tắt nhạc nền' : 'Bật nhạc nền'
+    );
+
+    $('#musicSlash').style.display =
+        playing ? 'none' : '';
+
+    musicTip.hidden = true;
+}
+
+// Tự động phát nhạc
+async function playMusic() {
+    if (userPaused || !introFinished) return;
+
+    try {
+        music.muted = false;
+
+        if (music.paused) {
+            await music.play();
+        }
+
+        fadeMusic();
+        updateMusic();
+
+    } catch (error) {
+        console.log('Autoplay bị trình duyệt chặn.');
+        updateMusic();
+    }
+}
+
+// Phát nhạc ngay sau khi logo biến mất
+function startMusic() {
+    introFinished = true;
+    musicBtn.hidden = false;
+    playMusic();
+}
+
+// Chạm bất kỳ vị trí nào nếu autoplay bị chặn
+function unlockMusic(event) {
+    if (event.target.closest?.('#musicToggle')) return;
+
+    if (introFinished && !userPaused && music.paused) {
+        playMusic();
+    }
+}
+
+document.addEventListener('click', unlockMusic);
+
+document.addEventListener('touchend', unlockMusic, {
+    passive: true
+});
+
+document.addEventListener('keydown', unlockMusic);
+
+// Nút nhạc chỉ dùng để bật/tắt thủ công
+musicBtn.addEventListener('click', () => {
+    if (!music.paused) {
+        userPaused = true;
+        music.pause();
+    } else {
+        userPaused = false;
+        fading = false;
+        playMusic();
+    }
+
+    updateMusic();
+});
+
+music.addEventListener('playing', () => {
+    fadeMusic();
+    updateMusic();
+});
+
+music.addEventListener('pause', () => {
+    cancelAnimationFrame(fadeFrame);
+    fading = false;
+    updateMusic();
+});
+
 const t0=performance.now(); const art=$('.art');function start(){setTimeout(reveal,Math.max(0,1150-(performance.now()-t0)))}if(art.complete)start();else{art.addEventListener('load',start,{once:true});art.addEventListener('error',start,{once:true})}
 let saved=CONFIG.rsvp||null;if(demo){try{saved=JSON.parse(localStorage.getItem('wedding-demo-rsvp')||'null')}catch(e){}}
 const form=$('#rsvpForm');const count=$('#count');function populateCount(){count.replaceChildren();for(let i=1;i<=Math.min(20,Math.max(1,CONFIG.max||1));i++){const o=document.createElement('option');o.value=i;o.textContent=i+' người';count.append(o)}}populateCount();
